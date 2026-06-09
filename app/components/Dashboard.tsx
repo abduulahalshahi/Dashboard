@@ -32,6 +32,31 @@ const fmt = (n: number) =>
     ? (n / 1_000).toFixed(1) + "K"
     : n.toLocaleString();
 
+type TooltipPayloadItem = { name: string; value: number; color: string };
+type TooltipProps = { active?: boolean; payload?: TooltipPayloadItem[]; label?: string; isDark: boolean };
+
+function CustomTooltip({ active, payload, label, isDark }: TooltipProps) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div
+      dir="ltr"
+      style={{
+        background: isDark ? "rgba(15,17,23,0.95)" : "rgba(255,255,255,0.97)",
+        border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "#e5e7eb"}`,
+        color: isDark ? "white" : "#111827",
+      }}
+      className="rounded-xl px-4 py-3 shadow-2xl backdrop-blur"
+    >
+      <p className="text-sm font-semibold mb-1">{label}</p>
+      {payload.map((p) => (
+        <p key={p.name} className="text-xs" style={{ color: p.color }}>
+          {p.name}: <span className="font-bold">{fmt(p.value)}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 // insetInlineEnd = right في LTR, left في RTL — تلقائياً بدون شرط
 function StatCard({ label, value, sub, gradient, icon }: {
   label: string; value: string; sub?: string; gradient: string; icon: string;
@@ -85,28 +110,7 @@ export default function Dashboard() {
 
   const gridColor = isDark ? "#ffffff08" : "#e5e7eb";
   const tickColor = isDark ? "#9ca3af" : "#6b7280";
-
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (!active || !payload?.length) return null;
-    return (
-      <div
-        dir="ltr"
-        style={{
-          background: isDark ? "rgba(15,17,23,0.95)" : "rgba(255,255,255,0.97)",
-          border: `1px solid ${isDark ? "rgba(255,255,255,0.1)" : "#e5e7eb"}`,
-          color: isDark ? "white" : "#111827",
-        }}
-        className="rounded-xl px-4 py-3 shadow-2xl backdrop-blur"
-      >
-        <p className="text-sm font-semibold mb-1">{label}</p>
-        {payload.map((p: any) => (
-          <p key={p.name} className="text-xs" style={{ color: p.color }}>
-            {p.name}: <span className="font-bold">{fmt(p.value)}</span>
-          </p>
-        ))}
-      </div>
-    );
-  };
+  const tooltipProps = { content: <CustomTooltip isDark={isDark} /> };
 
   const regions = useMemo(() => [...new Set(countries.map((c) => c.region))], [countries]);
 
@@ -379,7 +383,7 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="region" tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={fmt} tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? "#ffffff08" : "#00000008" }} />
+                <Tooltip {...tooltipProps} cursor={{ fill: isDark ? "#ffffff08" : "#00000008" }} />
                 <Bar dataKey="population" name={t.colPopulation} radius={[6, 6, 0, 0]}>
                   {regionStats.map((r) => (
                     <Cell key={r.regionKey} fill={REGION_COLORS[r.regionKey] ?? "#60a5fa"} />
@@ -397,7 +401,7 @@ export default function Dashboard() {
                     <Cell key={r.regionKey} fill={REGION_COLORS[r.regionKey] ?? "#60a5fa"} stroke="transparent" />
                   ))}
                 </Pie>
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip {...tooltipProps} />
                 <Legend formatter={(v) => (
                   <span style={{ color: isDark ? "#d1d5db" : "#374151", fontSize: 12 }}>{v}</span>
                 )} />
@@ -420,7 +424,7 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
                 <XAxis dataKey="name" tick={{ fill: tickColor, fontSize: 10 }} angle={-30} textAnchor="end" axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={fmt} tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip {...tooltipProps} />
                 <Area type="monotone" dataKey="population" name={t.colPopulation} stroke="#3b82f6" strokeWidth={2} fill="url(#popGrad)" />
               </AreaChart>
             </ResponsiveContainer>
@@ -432,7 +436,7 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
                 <XAxis type="number" tickFormatter={fmt} tick={{ fill: tickColor, fontSize: 10 }} axisLine={false} tickLine={false} />
                 <YAxis type="category" dataKey="name" tick={{ fill: tickColor, fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
-                <Tooltip content={<CustomTooltip />} cursor={{ fill: isDark ? "#ffffff08" : "#00000008" }} />
+                <Tooltip {...tooltipProps} cursor={{ fill: isDark ? "#ffffff08" : "#00000008" }} />
                 <Bar dataKey="area" name={t.colArea} radius={[0, 6, 6, 0]}>
                   {top10Area.map((_, i) => (
                     <Cell key={i} fill={`hsl(${200 + i * 10}, 70%, ${55 - i * 2}%)`} />

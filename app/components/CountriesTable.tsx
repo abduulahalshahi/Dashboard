@@ -23,7 +23,7 @@ export default function CountriesTable({ countries }: { countries: Country[] }) 
   );
 
   const filtered = useMemo(() => {
-    let data = countries.filter((c) => {
+    const data = countries.filter((c) => {
       const matchSearch = c.name.common
         .toLowerCase()
         .includes(search.toLowerCase());
@@ -32,9 +32,9 @@ export default function CountriesTable({ countries }: { countries: Country[] }) 
     });
 
     data.sort((a, b) => {
-      let av: string | number =
+      const av: string | number =
         sortKey === "name" ? a.name.common : sortKey === "region" ? a.region : a[sortKey];
-      let bv: string | number =
+      const bv: string | number =
         sortKey === "name" ? b.name.common : sortKey === "region" ? b.region : b[sortKey];
 
       if (typeof av === "string") {
